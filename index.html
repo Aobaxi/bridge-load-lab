@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>桥梁荷载实验室 · 结构力学交互分析</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f0f4f8;--card:#fff;--soft:#f5f8fb;--soft2:#edf2f7;
+  --text:#192c42;--muted:#708196;--sub:#485e76;--line:#e1e8ef;
+  --grid:#e7edf3;--axis:#9aabbd;--beam:#344e69;
+  --blue:#2563eb;--blue-soft:#eaf1ff;--teal:#078b80;--teal-soft:#e5f6f2;
+  --orange:#e8792d;--orange-soft:#fff2e6;--red:#dc5262;
+  --violet:#8257d5;--violet-soft:#f1ecfd;--green:#13966c;
+  --shadow:0 3px 8px #29466304,0 1px 2px #29466305;
+  --focus:#2563eb32;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d1521;--card:#152131;--soft:#1a283a;--soft2:#213247;
+  --text:#e5edf7;--muted:#91a5bc;--sub:#b2c3d7;--line:#293b51;
+  --grid:#26384e;--axis:#5d7590;--beam:#b0c7df;
+  --blue:#70a4ff;--blue-soft:#1c345b;--teal:#3dc9b5;--teal-soft:#153c3b;
+  --orange:#ffa45e;--orange-soft:#422f24;--red:#fb8190;
+  --violet:#b49aff;--violet-soft:#332a50;--green:#4ed5a1;
+  --shadow:0 3px 12px #00000010;--focus:#70a4ff42;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button{transition:background .15s,color .15s,border-color .15s}
+svg{display:block}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.num,.value,input[type=number],svg text{font-variant-numeric:tabular-nums}
+.wrap{max-width:1480px;margin:auto;padding:0 36px}
+.topbar{background:var(--card);border-bottom:1px solid var(--line)}
+.topbar .wrap{height:74px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.logo{width:42px;height:42px;flex-shrink:0;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#387df6,#1956d7);color:white;box-shadow:0 5px 12px #2563eb25}
+.logo svg{width:31px;height:31px}
+.brand-title{font-size:19px;font-weight:750;letter-spacing:.5px;line-height:1.3}
+.brand-sub{font-size:10px;letter-spacing:1.65px;color:var(--muted);margin-top:3px;font-weight:600}
+.top-actions,.inline{display:flex;align-items:center;gap:10px}
+.status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-right:10px}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 0 4px var(--teal-soft);display:inline-block}
+.theme{display:flex;align-items:center;gap:3px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:4px}
+.theme button{display:flex;align-items:center;justify-content:center;padding:7px 9px;color:var(--muted);border-radius:7px}
+.theme button:hover{color:var(--text)}
+.theme button.active{background:var(--card);color:var(--blue);box-shadow:0 1px 4px #00000012}
+.theme .icon{width:16px;height:16px}
+main{padding-top:27px!important;padding-bottom:28px!important}
+.page-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+h1,h2,h3,p{margin:0}
+h1{font-size:25px;letter-spacing:.3px;line-height:1.4;font-weight:750}
+.subtitle{font-size:13px;color:var(--muted);margin-top:5px}
+.badge{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;border-radius:7px;padding:6px 10px;color:var(--blue);background:var(--blue-soft)}
+.badge .icon{width:15px;height:15px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+.metric{padding:18px 20px 16px;position:relative;overflow:hidden}
+.metric-top{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--sub);font-size:13px;font-weight:550}
+.metric-icon{width:32px;height:32px;display:grid;place-items:center;background:var(--tint);color:var(--accent);border-radius:10px}
+.metric-icon .icon{width:20px;height:20px}
+.metric .value{font-size:clamp(23px,2.2vw,33px);font-weight:720;letter-spacing:-.9px;line-height:1.3;margin-top:8px;overflow-wrap:anywhere}
+.metric .unit{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:6px;white-space:nowrap}
+.metric-bottom{font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.metric-bottom b{font-weight:550;color:var(--accent)}
+.metric:nth-child(1),.metric:nth-child(2){--accent:var(--blue);--tint:var(--blue-soft)}
+.metric:nth-child(3){--accent:var(--teal);--tint:var(--teal-soft)}
+.metric:nth-child(4){--accent:var(--violet);--tint:var(--violet-soft)}
+.layout{display:grid;grid-template-columns:306px minmax(0,1fr);gap:20px;align-items:start}
+.sidebar,.workspace{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 21px 16px}
+.card-title{display:flex;align-items:center;gap:9px;min-width:0}
+.card-title>.icon{color:var(--blue);width:19px;height:19px}
+h2{font-size:16px;font-weight:700;letter-spacing:.15px}
+.reset{display:flex;gap:5px;align-items:center;color:var(--sub);font-size:12px;padding:6px 9px;border-radius:7px;background:var(--soft);border:1px solid var(--line)}
+.reset:hover{background:var(--blue-soft);color:var(--blue)}
+.reset .icon{width:14px;height:14px}
+.controls{padding:0 21px 21px}
+.control{padding:17px 0 16px;border-top:1px solid var(--line);--accent:var(--blue)}
+.control:last-child{padding-bottom:2px}
+.control.load{--accent:var(--orange)}
+.control.stiff{--accent:var(--violet)}
+.control-label{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:12px}
+.control-label label{font-size:13px;font-weight:600;white-space:nowrap}
+.control-label em{font-family:Georgia,serif;font-size:15px;color:var(--accent);margin-left:4px}
+.field{display:flex;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:0 9px;height:35px;gap:6px}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--focus)}
+.field input{appearance:textfield;-moz-appearance:textfield;border:0;background:none;width:56px;text-align:right;font-size:14px;font-weight:650;padding:0;outline:none!important;min-width:0}
+.field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button{appearance:none;margin:0}
+.field span{font-size:11px;color:var(--muted);white-space:nowrap}
+input[type=range]{display:block;appearance:none;-webkit-appearance:none;width:100%;height:20px;margin:0;cursor:pointer;background:transparent;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--pct),var(--soft2) var(--pct),var(--soft2) 100%);border-radius:5px}
+input[type=range]::-moz-range-track{height:5px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--pct),var(--soft2) var(--pct),var(--soft2) 100%);border-radius:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:3px solid var(--accent);background:var(--card);border-radius:50%;margin-top:-5.5px;box-shadow:0 1px 4px #0002}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border:3px solid var(--accent);background:var(--card);border-radius:50%;box-shadow:0 1px 4px #0002}
+input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--focus)}
+.range-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:3px;font-variant-numeric:tabular-nums}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.quick button{background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:5px 0;color:var(--sub);font-size:12px}
+.quick button:hover,.quick button.selected{background:var(--orange-soft);color:var(--orange);border-color:var(--orange)}
+.ei-note{font-size:11px;margin-top:8px;color:var(--muted)}
+.note{padding:18px 20px}
+.note h3{font-size:13px;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.note h3 .icon{width:16px;height:16px;color:var(--blue)}
+.note p{font-size:12px;line-height:1.85;color:var(--muted)}
+.note .equation{margin:12px 0 0;padding:11px 12px;background:var(--soft);border-radius:9px;color:var(--sub);font-family:Georgia,"Times New Roman",serif;font-size:14px;line-height:1.85}
+.note sub{font-size:10px}
+.model .card-head{padding-bottom:8px}
+.drag-tip{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.drag-tip .icon{width:15px;height:15px}
+.canvas-box{margin:0 15px;position:relative;min-width:0}
+.canvas-box>svg{width:100%;overflow:visible;user-select:none;-webkit-user-select:none}
+#bridge{height:260px}
+#bridge .drag-handle{cursor:grab;touch-action:none;outline:none}
+#bridge .drag-handle:active,#bridge .drag-handle.dragging{cursor:grabbing}
+.drag-handle .hit{fill:transparent}
+.drag-handle:hover .handle-bg,.drag-handle:focus-visible .handle-bg{stroke:var(--orange);stroke-width:1.5}
+.model-footer{border-top:1px solid var(--line);padding:13px 21px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:9px;height:9px;border-radius:3px;display:inline-block;background:var(--c);flex-shrink:0}
+.balance{font-size:12px;color:var(--green);display:flex;align-items:center;gap:5px}
+.balance .icon{width:15px;height:15px}
+.diagrams{overflow:hidden}
+.diagrams>.card-head{padding-bottom:13px;border-bottom:1px solid var(--line)}
+.signs{display:flex;align-items:center;gap:13px;font-size:12px;color:var(--muted)}
+.signs span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.plot{padding:16px 0 9px}
+.plot+.plot{border-top:1px solid var(--line)}
+.plot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 21px;margin-bottom:3px}
+.plot-head h3{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:650;white-space:nowrap}
+.plot-head h3:before{content:"";width:3px;height:15px;border-radius:4px;background:var(--c)}
+.plot-head h3 small{font-size:12px;font-weight:450;color:var(--muted)}
+.extrema{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.extrema strong{color:var(--sub);font-weight:600}
+.plot svg{height:178px;cursor:crosshair;touch-action:pan-y}
+.plot .canvas-box{margin:0 14px}
+.plot-foot{padding:10px 21px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.plot-foot .inline{gap:6px}
+.plot-foot .icon{width:15px;height:15px}
+.readout{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.readout>div{padding:11px 18px;background:var(--soft);min-width:0}
+.readout small{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.readout b{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.readout .read-unit{font-size:11px;margin-left:4px;color:var(--muted);font-weight:400}
+.readout>div:first-child b{color:var(--blue)}
+.readout>div:last-child b{color:var(--violet)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;padding:22px 2px 0}
+footer span:last-child{font-size:11px;letter-spacing:.5px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1150px){
+  .sidebar{position:sticky;top:16px}
+}
+@media(max-width:1100px){
+  .wrap{padding-left:23px;padding-right:23px}
+  .layout{grid-template-columns:270px minmax(0,1fr);gap:16px}
+  .metrics{gap:12px}
+  .metric{padding:15px}
+  .controls{padding-left:17px;padding-right:17px}
+  .card-head{padding-left:17px;padding-right:17px}
+  .readout>div{padding:10px 12px}
+}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{gap:12px}
+  .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:25px}
+  .control:last-child{padding-bottom:10px}
+  .note{display:none}
+  .metric-icon{width:27px;height:27px}
+  .metric-icon .icon{width:17px;height:17px}
+  .metric .value{font-size:24px}
+  .metric .unit{font-size:11px;margin-left:4px}
+  .metric-top{font-size:12px}
+  .metric-bottom{font-size:11px}
+}
+@media(max-width:650px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .topbar .wrap{height:65px}
+  .brand{gap:9px}
+  .logo{width:36px;height:36px;border-radius:11px}
+  .logo svg{width:27px;height:27px}
+  .brand-title{font-size:16px}
+  .brand-sub{font-size:8px;letter-spacing:1.1px}
+  .status{display:none}
+  .theme button{padding:6px 7px}
+  .theme .icon{width:15px;height:15px}
+  main{padding-top:20px!important}
+  .page-heading{margin-bottom:16px}
+  h1{font-size:21px}
+  .subtitle{font-size:12px}
+  .page-heading .badge{display:none}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .metric{padding:13px 14px;border-radius:13px}
+  .metric .value{font-size:24px;margin-top:5px}
+  .metric-bottom{margin-top:4px}
+  .layout,.workspace{gap:14px}
+  .card{border-radius:14px}
+  .controls{column-gap:16px;padding:0 15px 14px}
+  .control{padding:13px 0}
+  .control-label{flex-wrap:wrap;gap:7px;margin-bottom:8px}
+  .control-label label{font-size:12px}
+  .field{width:100%;height:33px;padding:0 8px}
+  .field input{flex:1;width:0;text-align:left;font-size:14px}
+  .quick{gap:4px}
+  .quick button{font-size:11px}
+  .ei-note{font-size:10px}
+  .card-head{padding:16px 15px 13px}
+  h2{font-size:15px}
+  .drag-tip{font-size:11px}
+  .canvas-box,.plot .canvas-box{margin:0 7px}
+  .model-footer{padding:12px 15px}
+  .legend{gap:12px;font-size:11px}
+  .balance{font-size:11px}
+  .plot-head{padding:0 15px;flex-wrap:wrap}
+  .plot-head h3{font-size:13px;gap:6px}
+  .plot-head h3 small{font-size:11px}
+  .extrema{font-size:11px}
+  .plot-foot{padding:11px 15px;font-size:11px}
+  .readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .readout>div{padding:9px 15px}
+  .readout b{font-size:13px}
+  .signs{font-size:11px;gap:9px}
+  footer{font-size:11px;flex-wrap:wrap}
+  #bridge{height:246px}
+}
+@media(max-width:360px){
+  .wrap{padding-left:10px;padding-right:10px}
+  .brand-sub{display:none}
+  .brand-title{font-size:15px}
+  .theme button{padding:6px}
+  .metric{padding:11px}
+  .metric .value{font-size:21px}
+  .metric-icon{width:23px;height:23px}
+  .metric-top{font-size:11px}
+  .metric-bottom{font-size:10px}
+  .drag-tip .icon{display:none}
+  .controls{column-gap:13px}
+  .signs{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+<defs>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></symbol>
+  <symbol id="i-system" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7"/></symbol>
+  <symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+  <symbol id="i-bridge" viewBox="0 0 24 24"><path d="M2 14h20M5 4v16M19 4v16M2 9q3-2 3-5 7 14 14 0 0 3 3 5M9 9v5m6-5v5M2 20h6m8 0h6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l4-6 4 3 6-8"/><path d="M6 18h14" opacity=".45"/></symbol>
+  <symbol id="i-reaction" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 17h16M7 17l-3 4m9-4-3 4m9-4-3 4"/></symbol>
+  <symbol id="i-moment" viewBox="0 0 24 24"><path d="M3 17h18M3 17Q12-6 21 17M12 5v12" stroke-linecap="round"/><circle cx="12" cy="5.5" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-deflect" viewBox="0 0 24 24"><path d="M2 5h20" stroke-dasharray="3 3"/><path d="M2 5q10 21 20 0M12 5v8m-3-3 3 3 3-3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M2 12h20M7 7l-5 5 5 5m10-10 5 5-5 5"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h1m3 0h1m3 0h.1M8 15h1m3 0h1m3 0h.1M8 19h1m3 0h1m3 0h.1"/></symbol>
+</defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 22h30M8 7v22M28 7v22M3 16Q7 13 8 7Q18 29 28 7Q29 13 33 16"/>
+          <path d="M13 15v7m5-4v4m5-7v7M5 29h6m14 0h6" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">桥梁荷载实验室</div>
+        <div class="brand-sub">BRIDGE LOAD LAB</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="status"><i class="dot"></i> 实时计算已启用</div>
+      <div class="theme" role="group" aria-label="界面主题">
+        <button type="button" data-mode="light" title="浅色主题" aria-label="浅色主题"><svg class="icon"><use href="#i-sun"/></svg></button>
+        <button type="button" data-mode="dark" title="深色主题" aria-label="深色主题"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button type="button" data-mode="auto" title="跟随系统" aria-label="跟随系统"><svg class="icon"><use href="#i-system"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-heading">
+    <div>
+      <h1>单跨简支梁分析</h1>
+      <p class="subtitle">调整荷载与结构参数，实时探索桥梁的内力和变形。</p>
+    </div>
+    <span class="badge"><svg class="icon"><use href="#i-calc"/></svg> Euler–Bernoulli 梁理论</span>
+  </div>
+
+  <section class="metrics" aria-label="关键计算结果">
+    <article class="card metric">
+      <div class="metric-top"><span>左支座反力 R<sub>A</sub></span><span class="metric-icon"><svg class="icon"><use href="#i-reaction"/></svg></span></div>
+      <div class="value"><span id="outRA">325.00</span><span class="unit">kN</span></div>
+      <div class="metric-bottom"><b>↑ A 支座</b><span>· x = 0 m</span></div>
+    </article>
+    <article class="card metric">
+      <div class="metric-top"><span>右支座反力 R<sub>B</sub></span><span class="metric-icon"><svg class="icon"><use href="#i-reaction"/></svg></span></div>
+      <div class="value"><span id="outRB">325.00</span><span class="unit">kN</span></div>
+      <div class="metric-bottom"><b>↑ B 支座</b><span id="posRB">· x = 30 m</span></div>
+    </article>
+    <article class="card metric">
+      <div class="metric-top"><span>最大正弯矩 M<sub>max</sub></span><span class="metric-icon"><svg class="icon"><use href="#i-moment"/></svg></span></div>
+      <div class="value"><span id="outM">3187.50</span><span class="unit">kN·m</span></div>
+      <div class="metric-bottom"><b id="posM">x = 15.00 m</b><span id="negM">· 无负弯矩</span></div>
+    </article>
+    <article class="card metric">
+      <div class="metric-top"><span>最大挠度 w<sub>max</sub></span><span class="metric-icon"><svg class="icon"><use href="#i-deflect"/></svg></span></div>
+      <div class="value"><span id="outW">18.05</span><span class="unit">mm</span></div>
+      <div class="metric-bottom"><b id="posW">x = 15.00 m</b><span id="ratioW">· L/1662</span></div>
+    </article>
+  </section>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><svg class="icon"><use href="#i-adjust"/></svg><h2>输入参数</h2></div>
+          <button class="reset" id="reset" type="button"><svg class="icon"><use href="#i-reset"/></svg>重置</button>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <div class="control-label">
+              <label for="nL">桥梁跨径 <em>L</em></label>
+              <div class="field"><input id="nL" type="number" min="10" max="60" step="0.1" value="30" inputmode="decimal"><span>m</span></div>
+            </div>
+            <input id="rL" type="range" min="10" max="60" step="0.1" value="30" aria-label="桥梁跨径，米">
+            <div class="range-ends"><span>10 m</span><span>60 m</span></div>
+          </div>
+          <div class="control load">
+            <div class="control-label">
+              <label for="nq">均布恒载 <em>q</em></label>
+              <div class="field"><input id="nq" type="number" min="0" max="80" step="0.1" value="15" inputmode="decimal"><span>kN/m</span></div>
+            </div>
+            <input id="rq" type="range" min="0" max="80" step="0.1" value="15" aria-label="均布恒载，千牛每米">
+            <div class="range-ends"><span>0</span><span>80 kN/m</span></div>
+          </div>
+          <div class="control load">
+            <div class="control-label">
+              <label for="nP">集中荷载 <em>P</em></label>
+              <div class="field"><input id="nP" type="number" min="0" max="500" step="1" value="200" inputmode="decimal"><span>kN</span></div>
+            </div>
+            <input id="rP" type="range" min="0" max="500" step="1" value="200" aria-label="集中荷载，千牛">
+            <div class="range-ends"><span>0</span><span>500 kN</span></div>
+          </div>
+          <div class="control load">
+            <div class="control-label">
+              <label for="na">荷载位置 <em>a</em></label>
+              <div class="field"><input id="na" type="number" min="0" max="30" step="0.01" value="15" inputmode="decimal"><span>m</span></div>
+            </div>
+            <input id="ra" type="range" min="0" max="30" step="0.01" value="15" aria-label="集中荷载距左支座距离，米">
+            <div class="range-ends"><span>0 m</span><span id="aEnd">30 m</span></div>
+            <div class="quick" aria-label="快速设置荷载位置">
+              <button type="button" data-ratio="0.25">L/4</button>
+              <button type="button" data-ratio="0.5" class="selected">跨中</button>
+              <button type="button" data-ratio="0.75">3L/4</button>
+            </div>
+          </div>
+          <div class="control stiff">
+            <div class="control-label">
+              <label for="nEI">抗弯刚度 <em>EI</em></label>
+              <div class="field"><input id="nEI" type="number" min="5" max="50" step="0.1" value="15" inputmode="decimal"><span>×10⁶</span></div>
+            </div>
+            <input id="rEI" type="range" min="5" max="50" step="0.1" value="15" aria-label="抗弯刚度，百万千牛平方米">
+            <div class="range-ends"><span>5</span><span>50 ×10⁶</span></div>
+            <div class="ei-note" id="eiNote">EI = 1.5 × 10⁷ kN·m²</div>
+          </div>
+        </div>
+      </section>
+      <section class="card note">
+        <h3><svg class="icon"><use href="#i-info"/></svg>模型与计算假设</h3>
+        <p>等截面、恒定抗弯刚度；采用小变形线弹性理论，忽略剪切变形。A 为铰支座，B 为滚动支座。</p>
+        <div class="equation">
+          R<sub>A</sub> = qL/2 + P(L − a)/L<br>
+          R<sub>B</sub> = qL/2 + Pa/L
+        </div>
+        <p style="margin-top:11px">正弯矩为下缘受拉，挠度向下为正。各图纵轴独立缩放，变形非实际比例。</p>
+      </section>
+    </aside>
+
+    <div class="workspace">
+      <section class="card model">
+        <div class="card-head">
+          <div class="card-title"><svg class="icon"><use href="#i-bridge"/></svg><h2>结构与荷载</h2></div>
+          <div class="drag-tip"><svg class="icon"><use href="#i-move"/></svg>拖动橙色箭头改变位置</div>
+        </div>
+        <div class="canvas-box">
+          <svg id="bridge" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="简支梁结构及荷载示意图">
+            <g id="bridgeBase"></g>
+            <g id="loadHandle" class="drag-handle" tabindex="0" role="slider" aria-label="集中荷载位置" aria-valuemin="0" aria-valuemax="30" aria-valuenow="15"></g>
+          </svg>
+        </div>
+        <div class="model-footer">
+          <div class="legend">
+            <span><i class="swatch" style="--c:var(--orange)"></i>向下荷载</span>
+            <span><i class="swatch" style="--c:var(--blue)"></i>支座反力</span>
+            <span><i class="swatch" style="--c:var(--beam)"></i>简支梁</span>
+          </div>
+          <div class="balance"><svg class="icon"><use href="#i-check"/></svg><span id="equilibrium">静力平衡 · ΣFᵧ = 0</span></div>
+        </div>
+      </section>
+
+      <section class="card diagrams">
+        <div class="card-head">
+          <div class="card-title"><svg class="icon"><use href="#i-chart"/></svg><h2>内力与变形</h2></div>
+          <div class="signs">
+            <span><i class="swatch" style="--c:var(--teal)"></i>正值</span>
+            <span><i class="swatch" style="--c:var(--red)"></i>负值</span>
+            <span><i class="swatch" style="--c:var(--violet)"></i>正挠度</span>
+          </div>
+        </div>
+        <div class="readout" aria-label="截面数值">
+          <div><small>截面位置 x</small><b id="readX">15.00</b><span class="read-unit">m</span></div>
+          <div><small>剪力 V(x)</small><b id="readV">−100.00</b><span class="read-unit">kN</span></div>
+          <div><small>弯矩 M(x)</small><b id="readM">3187.50</b><span class="read-unit">kN·m</span></div>
+          <div><small>挠度 w(x)</small><b id="readW">18.05</b><span class="read-unit">mm</span></div>
+        </div>
+        <div class="plot" style="--c:var(--teal)">
+          <div class="plot-head">
+            <h3>剪力图 V(x) <small>kN</small></h3>
+            <div class="extrema" id="vExt"></div>
+          </div>
+          <div class="canvas-box"><svg id="plotV" role="img" aria-label="剪力图，单位千牛"></svg></div>
+        </div>
+        <div class="plot" style="--c:var(--teal)">
+          <div class="plot-head">
+            <h3>弯矩图 M(x) <small>kN·m</small></h3>
+            <div class="extrema" id="mExt"></div>
+          </div>
+          <div class="canvas-box"><svg id="plotM" role="img" aria-label="弯矩图，单位千牛米"></svg></div>
+        </div>
+        <div class="plot" style="--c:var(--violet)">
+          <div class="plot-head">
+            <h3>挠度曲线 w(x) <small>mm · 向下为正</small></h3>
+            <div class="extrema" id="wExt"></div>
+          </div>
+          <div class="canvas-box"><svg id="plotW" role="img" aria-label="挠度曲线，单位毫米，向下为正"></svg></div>
+        </div>
+        <div class="plot-foot">
+          <span class="inline"><svg class="icon"><use href="#i-cross"/></svg>移动或轻触图表，联动查看任意截面</span>
+          <span>剪力突变处取右侧值，右端取左侧值</span>
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer>
+    <span>解析解计算 · 仅用于结构力学教学与概念验证，不能替代工程设计验算。</span>
+    <span>BRIDGE LOAD LAB / 1.0</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (x,lo,hi) => Math.max(lo,Math.min(hi,x));
+  const round = (n,d=8) => Math.round(n*Math.pow(10,d))/Math.pow(10,d);
+  const compact = (n,d=3) => String(round(n,d));
+  const format = (n,d=2) => {
+    if(!Number.isFinite(n)) return "—";
+    if(Math.abs(n)<0.5*Math.pow(10,-d)) n=0;
+    return n.toFixed(d).replace("-","−");
+  };
+  function result(n){
+    if(n!==0 && Math.abs(n)<0.01) return format(n,Math.min(8,Math.max(3,2-Math.floor(Math.log10(Math.abs(n))))));
+    return format(n,2);
+  }
+  const signed = n => (n>0?"+":"")+result(n);
+  const defaults = {L:30,q:15,P:200,a:15,EI:15};
+  const state = {...defaults};
+  const keys = Object.keys(defaults);
+  const bounds = {L:[10,60],q:[0,80],P:[0,500],a:[0,30],EI:[5,50]};
+  const range = {}, number = {};
+  let current = null;
+  let cursorRatio = .5;
+  let activeCursor = false;
+  let pending = false;
+  let plotInfo = {};
+  let bridgeInfo = null;
+  let dragging = false;
+  let pointerId = null;
+  let dragOffset = 0;
+
+  // 主题：本地文件环境禁用 localStorage 时仍可工作。
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  let mode = "auto";
+  try{
+    const saved = localStorage.getItem("bridge-lab-theme");
+    if(["auto","light","dark"].includes(saved)) mode=saved;
+  }catch(e){}
+  function applyTheme(){
+    document.documentElement.dataset.theme = mode==="auto" ? (systemTheme.matches?"dark":"light") : mode;
+    document.querySelectorAll("[data-mode]").forEach(btn=>{
+      const selected=btn.dataset.mode===mode;
+      btn.classList.toggle("active",selected);
+      btn.setAttribute("aria-pressed",String(selected));
+    });
+  }
+  document.querySelectorAll("[data-mode]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      mode=btn.dataset.mode;
+      try{localStorage.setItem("bridge-lab-theme",mode)}catch(e){}
+      applyTheme();
+    });
+  });
+  if(systemTheme.addEventListener) systemTheme.addEventListener("change",applyTheme);
+  else if(systemTheme.addListener) systemTheme.addListener(applyTheme);
+  applyTheme();
+
+  // Euler–Bernoulli 简支梁解析解：
+  // w 向下为正，采用均布荷载与集中荷载解的线性叠加。
+  function calculate(s){
+    const {L,q,P,a}=s;
+    const b=L-a, EI=s.EI*1e6;
+    const RA=q*L/2+P*b/L;
+    const RB=q*L/2+P*a/L;
+    const nonzero = q>0 || (P>0 && a>0 && a<L);
+    function V(x){
+      if(x>=L) return -q*L/2-(a<L?P*a/L:0);
+      return RA-q*x-(x>=a?P:0);
+    }
+    function M(x){
+      if(x<=0 || x>=L) return 0;
+      const base=q*x*(L-x)/2;
+      return base+(x<=a ? P*b*x/L : P*a*(L-x)/L);
+    }
+    function w(x){
+      if(x<=0 || x>=L) return 0;
+      const u=x<=a?x:L-x;
+      const c=x<=a?b:a;
+      const uniform=q*x*(L-x)*(L*L+L*x-x*x)/(24*EI);
+      const point=P*c*u*((L-c)*(L+c)-u*u)/(6*L*EI);
+      return (uniform+point)*1000;
+    }
+    // 挠度曲线的一阶导数，单位 mm/m。
+    function slope(x){
+      const u=x<=a?x:L-x;
+      const c=x<=a?b:a;
+      const sign=x<=a?1:-1;
+      const uniform=q*(L*L*L-6*L*x*x+4*x*x*x)/(24*EI);
+      const point=sign*P*c*((L-c)*(L+c)-3*u*u)/(6*L*EI);
+      return (uniform+point)*1000;
+    }
+    // 对 V=0 的位置及集中力两侧进行解析判别。
+    let xm=L/2;
+    if(nonzero){
+      if(q===0) xm=a;
+      else if(RA-q*a<0) xm=RA/q;
+      else if(RA-q*a-P>0) xm=(RA-P)/q;
+      else xm=a;
+      xm=clamp(xm,0,L);
+    }
+    // 在非负向下荷载下 w' 单调，二分求解最大挠度位置。
+    let xw=L/2;
+    if(nonzero){
+      let left=0,right=L;
+      for(let i=0;i<65;i++){
+        const mid=(left+right)/2;
+        if(slope(mid)>0) left=mid;
+        else right=mid;
+      }
+      xw=(left+right)/2;
+    }
+    const vmax=q*L/2+(a>0?P*b/L:0);
+    const vmin=-q*L/2-(a<L?P*a/L:0);
+    return {L,q,P,a,b,EI,RA,RB,V,M,w,slope,xm,xw,
+      mmax:M(xm),mmin:0,wmax:w(xw),vmax,vmin,nonzero};
+  }
+
+  function syncControls(ignoreKey){
+    bounds.a[1]=state.L;
+    range.a.max=state.L;
+    number.a.max=state.L;
+    keys.forEach(k=>{
+      const [min,max]=bounds[k];
+      range[k].value=state[k];
+      range[k].style.setProperty("--pct",((state[k]-min)/(max-min)*100)+"%");
+      if(k!==ignoreKey) number[k].value=compact(state[k],6);
+    });
+    $("aEnd").textContent=compact(state.L)+" m";
+    $("eiNote").textContent="EI = "+compact(state.EI/10,5)+" × 10⁷ kN·m²";
+    document.querySelectorAll("[data-ratio]").forEach(btn=>{
+      const selected=Math.abs(state.a-state.L*Number(btn.dataset.ratio))<.00001;
+      btn.classList.toggle("selected",selected);
+      btn.setAttribute("aria-pressed",String(selected));
+    });
+  }
+  function change(k,value,ignoreKey){
+    if(!Number.isFinite(value)) return;
+    const [min,max]=bounds[k];
+    value=round(clamp(value,min,max),6);
+    if(k==="L"){
+      const fraction=state.a/state.L;
+      state.L=value;
+      state.a=round(clamp(fraction*value,0,value),6);
+    }else{
+      state[k]=value;
+    }
+    syncControls(ignoreKey);
+    requestRender();
+  }
+  keys.forEach(k=>{
+    range[k]=$("r"+k);
+    number[k]=$("n"+k);
+    range[k].addEventListener("input",e=>change(k,+e.target.value));
+    number[k].addEventListener("input",e=>{
+      const val=e.target.valueAsNumber;
+      if(Number.isFinite(val)&&val>=bounds[k][0]&&val<=bounds[k][1]){
+        change(k,val,k);
+      }
+    });
+    number[k].addEventListener("change",e=>{
+      const val=e.target.valueAsNumber;
+      if(Number.isFinite(val)) change(k,val);
+      else syncControls();
+    });
+    number[k].addEventListener("blur",()=>syncControls());
+    number[k].addEventListener("keydown",e=>{
+      if(e.key==="Enter") e.target.blur();
+    });
+  });
+  document.querySelectorAll("[data-ratio]").forEach(btn=>{
+    btn.addEventListener("click",()=>change("a",state.L*Number(btn.dataset.ratio)));
+  });
+  $("reset").addEventListener("click",()=>{
+    Object.assign(state,defaults);
+    cursorRatio=.5;
+    activeCursor=false;
+    syncControls();
+    requestRender();
+  });
+
+  // SVG 基础图元。
+  const C={
+    text:"var(--text)",muted:"var(--muted)",sub:"var(--sub)",
+    line:"var(--line)",grid:"var(--grid)",axis:"var(--axis)",
+    beam:"var(--beam)",blue:"var(--blue)",orange:"var(--orange)",
+    teal:"var(--teal)",red:"var(--red)",violet:"var(--violet)",
+    card:"var(--card)",soft:"var(--soft)"
+  };
+  const f=n=>Number(n.toFixed(3));
+  function line(x1,y1,x2,y2,color,width=1,extra=""){
+    return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${color}" stroke-width="${width}" ${extra}/>`;
+  }
+  function text(x,y,str,color=C.muted,size=11,anchor="middle",weight=400,extra=""){
+    return `<text x="${f(x)}" y="${f(y)}" fill="${color}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}" ${extra}>${str}</text>`;
+  }
+  function path(d,stroke,width=1,fill="none",extra=""){
+    return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  }
+  function rect(x,y,w,h,r,fill,extra=""){
+    return `<rect x="${f(x)}" y="${f(y)}" width="${f(Math.max(0,w))}" height="${f(Math.max(0,h))}" rx="${r}" fill="${fill}" ${extra}/>`;
+  }
+  function circle(x,y,r,fill,stroke="none",width=1,extra=""){
+    return `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
+  }
+  function arrow(x,y1,y2,color,width=2,head=7){
+    if(Math.abs(y2-y1)<.1) return "";
+    const dir=y2>y1?1:-1;
+    return line(x,y1,x,y2-dir*head*.6,color,width,'stroke-linecap="round"')+
+      path(`M${f(x-head*.55)} ${f(y2-dir*head)} L${f(x)} ${f(y2)} L${f(x+head*.55)} ${f(y2-dir*head)} Z`,color,0,color);
+  }
+  function dim(x1,x2,y,label,size=11){
+    const mid=(x1+x2)/2;
+    const len=x2-x1;
+    const tw=label.length*size*.59+12;
+    let h=line(x1,y-6,x1,y+6,C.axis)+line(x2,y-6,x2,y+6,C.axis);
+    if(len<3) return h;
+    h+=line(x1,y,x2,y,C.axis);
+    const a=Math.min(5,len/4);
+    h+=path(`M${f(x1+a)} ${y-2.5}L${f(x1)} ${y}L${f(x1+a)} ${y+2.5}`,C.axis,1.2);
+    h+=path(`M${f(x2-a)} ${y-2.5}L${f(x2)} ${y}L${f(x2-a)} ${y+2.5}`,C.axis,1.2);
+    if(len>tw+10) h+=rect(mid-tw/2,y-9,tw,18,3,C.card)+text(mid,y+4,label,C.sub,size,"middle",550);
+    return h;
+  }
+
+  function drawBridge(m){
+    const svg=$("bridge");
+    const W=svg.clientWidth || 600;
+    const H=svg.clientHeight || 260;
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    const mobile=W<490;
+    const pad=mobile?35:65;
+    const left=pad,right=W-pad,span=right-left;
+    const X=x=>left+span*x/m.L;
+    const px=X(m.a);
+    const beamY=mobile?113:119;
+    const by=beamY+13;
+    const qY=beamY-23-25*m.q/80;
+    const font=mobile?10.5:12;
+    const dimY=H-17;
+    bridgeInfo={W,H,left,right,span,px};
+
+    let out="";
+    // 细点阵与跨中参考线。
+    out+=`<defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="${C.grid}"/></pattern></defs>`;
+    out+=rect(0,0,W,H-2,10,"url(#dots)");
+    out+=line(X(m.L/2),48,X(m.L/2),beamY-2,C.axis,1,'stroke-dasharray="3 5" opacity=".6"');
+    out+=line(left,beamY-3,left,dimY+5,C.axis,1,'stroke-dasharray="3 4" opacity=".5"');
+    out+=line(right,beamY-3,right,dimY+5,C.axis,1,'stroke-dasharray="3 4" opacity=".5"');
+
+    // 均布荷载。
+    if(m.q>0){
+      const n=Math.max(5,Math.min(26,Math.round(span/30)));
+      out+=rect(left,qY,span,beamY-qY,0,C.orange,'opacity=".065"');
+      out+=line(left,qY,right,qY,C.orange,1.5,'opacity=".85"');
+      for(let i=0;i<=n;i++){
+        const x=left+i*span/n;
+        out+=arrow(x,qY,beamY-2,C.orange,1.2,5.4);
+      }
+      const label="q = "+compact(m.q)+" kN/m";
+      let qx=px<W/2?left+span*.76:left+span*.24;
+      const labelW=label.length*font*.55+10;
+      qx=clamp(qx,labelW/2+4,W-labelW/2-4);
+      out+=rect(qx-labelW/2,qY-21,labelW,18,5,C.card,'opacity=".95"');
+      out+=text(qx,qY-8,label,C.orange,font,"middle",600);
+    }else{
+      out+=text(left+span*.25,beamY-24,"q = 0",C.muted,font);
+    }
+
+    // 主梁、腹板与支座。
+    out+=rect(left-8,beamY,span+16,13,3,C.beam);
+    out+=line(left-5,beamY+3,right+5,beamY+3,C.card,1,'opacity=".35"');
+    out+=line(left-5,beamY+10,right+5,beamY+10,C.card,1,'opacity=".28"');
+    function support(x,roller){
+      let s=path(`M${f(x)} ${by} l-12 16 h24 Z`,C.beam,1.7,C.soft);
+      s+=circle(x,by+1,2.7,C.card,C.beam,1.5);
+      let base=by+18;
+      if(roller){
+        for(let i=-1;i<=1;i++) s+=circle(x+i*8,by+20,2.6,C.card,C.beam,1.3);
+        base=by+24;
+      }
+      s+=line(x-17,base,x+17,base,C.beam,1.5);
+      for(let i=-2;i<=2;i++) s+=line(x+i*6-1,base+1,x+i*6-5,base+6,C.axis,1);
+      return s;
+    }
+    out+=support(left,false)+support(right,true);
+    out+=text(left-20,by+14,"A",C.text,13,"middle",700);
+    out+=text(right+20,by+14,"B",C.text,13,"middle",700);
+
+    // 支座反力按相对大小绘制，零反力不画箭头。
+    const maxR=Math.max(m.RA,m.RB,1);
+    const ry=by+32;
+    const reactionEnd=H-52;
+    function reaction(x,R,isLeft){
+      const h=Math.max(0,reactionEnd-ry);
+      const len=R>0?Math.min(h,13+(h-13)*R/maxR):0;
+      const label=(isLeft?"Rₐ":"Rᵦ")+" = "+result(R)+" kN";
+      let s="";
+      if(R>0) s+=arrow(x,ry+len,ry,C.blue,2.4,8);
+      s+=text(x+(isLeft?11:-11),ry+16,label,C.blue,mobile?10.5:12,isLeft?"start":"end",650);
+      return s;
+    }
+    out+=reaction(left,m.RA,true)+reaction(right,m.RB,false);
+
+    const ay=H-43;
+    out+=line(px,by+2,px,ay+5,C.orange,1,'stroke-dasharray="3 4" opacity=".52"');
+    const aLabel="a = "+compact(m.a,2)+" m";
+    if(px-left>95){
+      out+=dim(left,px,ay,aLabel,mobile?10:11);
+    }else{
+      out+=line(left,ay,px,ay,C.axis);
+      out+=line(px,ay-5,px,ay+5,C.axis);
+      out+=text(px+8,ay+4,aLabel,C.sub,mobile?10:11,"start",550);
+    }
+    out+=dim(left,right,dimY,"L = "+compact(m.L)+" m",mobile?11:12);
+
+    $("bridgeBase").innerHTML=out;
+    const handle=$("loadHandle");
+    const label="P = "+compact(m.P)+" kN";
+    const labelW=mobile?101:116;
+    const cx=clamp(px,labelW/2+3,W-labelW/2-3);
+    const top=8;
+    const lineTop=top+28;
+    let drag="";
+    drag+=rect(cx-labelW/2,top,labelW,27,8,"var(--orange-soft)",'class="handle-bg" stroke="var(--orange)" stroke-opacity=".25"');
+    drag+=text(cx,top+18,label,C.orange,mobile?11:12,"middle",700);
+    if(Math.abs(cx-px)>1) drag+=line(cx,top+27,px,lineTop+7,C.orange,1.5);
+    if(m.P>0){
+      drag+=line(px,lineTop,px,beamY-10,C.card,7,'stroke-linecap="round"');
+      drag+=arrow(px,lineTop,beamY-1,C.orange,2.2+2.3*m.P/500,11);
+    }else{
+      drag+=line(px,lineTop,px,beamY-4,C.orange,2,'stroke-dasharray="4 4" opacity=".65"');
+      drag+=circle(px,beamY-3,4,C.card,C.orange,1.5);
+    }
+    drag+=circle(px,lineTop+6,4,C.card,C.orange,2);
+    drag+=rect(px-21,top,42,beamY-top+3,8,"transparent",'class="hit"');
+    drag+=rect(cx-labelW/2-2,top-2,labelW+4,32,8,"transparent",'class="hit"');
+    handle.innerHTML=drag;
+    handle.setAttribute("aria-valuemax",m.L);
+    handle.setAttribute("aria-valuenow",m.a);
+    handle.setAttribute("aria-valuetext",compact(m.a,3)+" 米");
+  }
+
+  // 集中荷载拖动：使用固定的 SVG 分组保持 Pointer Capture。
+  const handle=$("loadHandle");
+  function bridgeX(e){
+    const box=$("bridge").getBoundingClientRect();
+    return (e.clientX-box.left)*bridgeInfo.W/box.width;
+  }
+  handle.addEventListener("pointerdown",e=>{
+    if(!bridgeInfo || dragging || (e.pointerType==="mouse"&&e.button!==0)) return;
+    e.preventDefault();
+    dragging=true;
+    pointerId=e.pointerId;
+    dragOffset=bridgeX(e)-bridgeInfo.px;
+    handle.classList.add("dragging");
+    try{handle.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  handle.addEventListener("pointermove",e=>{
+    if(!dragging||e.pointerId!==pointerId) return;
+    e.preventDefault();
+    const x=bridgeX(e)-dragOffset;
+    const t=clamp((x-bridgeInfo.left)/bridgeInfo.span,0,1);
+    let a=round(t*state.L,2);
+    if(t===1) a=state.L;
+    if(Math.abs(t-.5)<.004) a=state.L/2;
+    change("a",a);
+  });
+  function stopDrag(e){
+    if(!dragging||e.pointerId!==pointerId) return;
+    dragging=false;
+    pointerId=null;
+    handle.classList.remove("dragging");
+    try{if(handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId)}catch(err){}
+  }
+  ["pointerup","pointercancel","lostpointercapture"].forEach(type=>handle.addEventListener(type,stopDrag));
+  handle.addEventListener("keydown",e=>{
+    let a=state.a;
+    const delta=e.shiftKey?1:.1;
+    if(e.key==="ArrowLeft"||e.key==="ArrowDown") a-=delta;
+    else if(e.key==="ArrowRight"||e.key==="ArrowUp") a+=delta;
+    else if(e.key==="Home") a=0;
+    else if(e.key==="End") a=state.L;
+    else return;
+    e.preventDefault();
+    change("a",a);
+  });
+
+  function niceCeil(n){
+    if(!(n>0)) return 1;
+    const power=Math.pow(10,Math.floor(Math.log10(n)));
+    const unit=n/power;
+    for(const factor of [1,1.25,1.5,2,2.5,3,4,5,6,8,10]){
+      if(unit<=factor+1e-10) return factor*power;
+    }
+    return power*10;
+  }
+  function tickLabel(v){
+    if(Math.abs(v)<1e-12) return "0";
+    if(Math.abs(v)>=10000) return compact(v/1000,2)+"k";
+    if(Math.abs(v)<.001) return v.toExponential(1).replace("e-","e−").replace("-","−");
+    return compact(v,Math.abs(v)<1?5:2).replace("-","−");
+  }
+  function polyline(points,X,Y){
+    return points.map((p,i)=>(i?"L":"M")+f(X(p[0]))+" "+f(Y(p[1]))).join("");
+  }
+  // 每一连续区段单独填色，剪力在集中荷载处保持精确竖直跳变。
+  function coloredSegment(points,X,Y,zero,color){
+    if(points.length<2) return "";
+    const d=polyline(points,X,Y);
+    const start=f(X(points[0][0])),end=f(X(points[points.length-1][0]));
+    return path(d+`L${end} ${f(zero)}L${start} ${f(zero)}Z`,"none",0,color,'fill-opacity=".115"')+
+      path(d,color,2.25);
+  }
+  function drawPlot(kind,m){
+    const svg=$("plot"+kind);
+    const W=svg.clientWidth||600,H=svg.clientHeight||178;
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    const mobile=W<480;
+    const left=mobile?45:58,right=W-(mobile?20:30);
+    const span=right-left;
+    const top=24,bottom=H-32;
+    const height=bottom-top;
+    const isV=kind==="V",isW=kind==="W";
+    const positive=isW?C.violet:C.teal;
+    const X=x=>left+x/m.L*span;
+    let limit=niceCeil((isV?Math.max(m.vmax,-m.vmin):isW?m.wmax:m.mmax)*1.08);
+    let zero=isV?(top+bottom)/2:isW?top:bottom;
+    const Y=v=>isV?zero-v/limit*height/2:isW?zero+v/limit*height:zero-v/limit*height;
+    let out="";
+    const xs=mobile?4:6;
+    const size=mobile?10:11;
+    for(let i=0;i<=xs;i++){
+      const x=m.L*i/xs,xx=X(x);
+      out+=line(xx,top,xx,bottom,C.grid,1,'stroke-dasharray="3 4"');
+      out+=line(xx,bottom,xx,bottom+4,C.axis,1);
+      out+=text(xx,bottom+17,compact(x,2),C.muted,size);
+    }
+    const ticks=isV?[-limit,-limit/2,0,limit/2,limit]:[0,limit/4,limit/2,limit*.75,limit];
+    ticks.forEach(v=>{
+      const y=Y(v);
+      if(v!==0) out+=line(left,y,right,y,C.grid,1);
+      out+=text(left-8,y+3.5,tickLabel(v),C.muted,size,"end");
+    });
+    out+=line(left,top-4,left,bottom,C.axis,1);
+    out+=line(left,zero,right+3,zero,C.axis,1.15);
+    out+=text(right,H-3,"x (m)",C.muted,10,"end");
+
+    // 集中力位置作为各图统一的参考线。
+    if(m.P>0 && m.a>0 && m.a<m.L){
+      out+=line(X(m.a),top-2,X(m.a),bottom,C.orange,1.1,'stroke-dasharray="4 4" opacity=".60"');
+    }
+
+    if(isV){
+      function section(x1,x2,v1,v2){
+        if(x2-x1<1e-12) return;
+        if(v1*v2<0){
+          const x0=x1+(x2-x1)*v1/(v1-v2);
+          out+=coloredSegment([[x1,v1],[x0,0]],X,Y,zero,v1>0?C.teal:C.red);
+          out+=coloredSegment([[x0,0],[x2,v2]],X,Y,zero,v2>0?C.teal:C.red);
+        }else if(v1!==0||v2!==0){
+          out+=coloredSegment([[x1,v1],[x2,v2]],X,Y,zero,v1+v2>=0?C.teal:C.red);
+        }
+      }
+      if(m.a>0) section(0,m.a,m.RA,m.RA-m.q*m.a);
+      if(m.a<m.L) section(m.a,m.L,m.RA-m.q*m.a-m.P,m.vmin);
+      if(m.a>0&&m.a<m.L&&m.P>0){
+        const v1=m.RA-m.q*m.a,v2=v1-m.P;
+        const ax=X(m.a);
+        if(v1>0) out+=line(ax,Y(v1),ax,Y(Math.max(0,v2)),C.teal,2.1);
+        if(v2<0) out+=line(ax,Y(Math.min(0,v1)),ax,Y(v2),C.red,2.1);
+        out+=circle(ax,Y(v1),2.6,C.card,v1>=0?C.teal:C.red,1.6);
+        out+=circle(ax,Y(v2),2.6,v2>=0?C.teal:C.red);
+      }
+      if(m.nonzero){
+        out+=line(left,zero,left,Y(m.vmax),C.teal,1.7);
+        out+=line(right,zero,right,Y(m.vmin),C.red,1.7);
+        const v1y=Y(m.vmax),v2y=Y(m.vmin);
+        out+=circle(left,v1y,3.2,C.card,C.teal,2);
+        out+=circle(right,v2y,3.2,C.card,C.red,2);
+        out+=text(left+6,v1y-7,signed(m.vmax),C.teal,mobile?10.5:11.5,"start",650);
+        const labelY=v2y+15>bottom+3?v2y-8:v2y+15;
+        out+=text(right-6,labelY,signed(m.vmin),C.red,mobile?10.5:11.5,"end",650);
+      }
+    }else{
+      const fn=isW?m.w:m.M;
+      const ex=isW?m.xw:m.xm;
+      const ev=isW?m.wmax:m.mmax;
+      const n=Math.max(150,Math.min(500,Math.round(span*.75)));
+      let samples=[];
+      for(let i=0;i<=n;i++) samples.push(m.L*i/n);
+      samples.push(m.a,ex);
+      samples.sort((a,b)=>a-b);
+      const points=samples.map(x=>[x,fn(x)]);
+      if(m.nonzero) out+=coloredSegment(points,X,Y,zero,positive);
+      if(m.nonzero){
+        const xx=X(ex),yy=Y(ev);
+        out+=line(xx,zero,xx,yy,positive,1,'stroke-dasharray="3 4" opacity=".55"');
+        out+=circle(xx,yy,4,C.card,positive,2.3);
+        const label=result(ev);
+        const labelWidth=Math.max(42,label.length*6.9+12);
+        const labelX=clamp(xx,left+labelWidth/2,right-labelWidth/2);
+        let labelY=isW?yy+16:yy-9;
+        if(isW&&labelY>bottom+4) labelY=yy-10;
+        out+=rect(labelX-labelWidth/2,labelY-12,labelWidth,17,5,C.card,'opacity=".92"');
+        out+=text(labelX,labelY,label,positive,mobile?11:12,"middle",700);
+      }
+    }
+    if(!m.nonzero){
+      out+=line(left,zero,right,zero,positive,2);
+      out+=text((left+right)/2,(top+bottom)/2-10,"全跨为 0",C.muted,12,"middle",550);
+    }
+    out+=`<g id="cursor${kind}" pointer-events="none"></g>`;
+    svg.innerHTML=out;
+    plotInfo[kind]={W,H,left,right,span,top,bottom,X,Y,zero,positive};
+  }
+
+  function updateCursor(){
+    if(!current) return;
+    const m=current;
+    let x=cursorRatio*m.L;
+    if(Math.abs(x-m.a)<1e-7) x=m.a;
+    const values={V:m.V(x),M:m.M(x),W:m.w(x)};
+    $("readX").textContent=format(x,2);
+    $("readV").textContent=result(values.V);
+    $("readV").style.color=values.V<0?C.red:C.teal;
+    $("readM").textContent=result(values.M);
+    $("readM").style.color=values.M<0?C.red:C.teal;
+    $("readW").textContent=result(values.W);
+    ["V","M","W"].forEach(kind=>{
+      const g=$("cursor"+kind);
+      const p=plotInfo[kind];
+      if(!g||!p) return;
+      if(!activeCursor){
+        g.innerHTML="";
+        return;
+      }
+      const v=values[kind];
+      const xx=p.X(x),yy=p.Y(v);
+      const color=v<0?C.red:p.positive;
+      let s=line(xx,p.top-2,xx,p.bottom,C.sub,1.1,'stroke-dasharray="3 3" opacity=".85"');
+      s+=circle(xx,yy,5.5,color,"none",0,'opacity=".18"');
+      s+=circle(xx,yy,3.5,color,C.card,1.5);
+      const label="x "+format(x,2);
+      const w=label.length*6.2+12;
+      const cx=clamp(xx,p.left+w/2,p.right-w/2);
+      s+=rect(cx-w/2,1,w,17,5,C.text);
+      s+=text(cx,13,label,C.card,10,"middle",550);
+      g.innerHTML=s;
+    });
+  }
+  let cursorFrame=false;
+  function queueCursor(){
+    if(cursorFrame) return;
+    cursorFrame=true;
+    requestAnimationFrame(()=>{
+      cursorFrame=false;
+      updateCursor();
+    });
+  }
+  ["V","M","W"].forEach(kind=>{
+    const svg=$("plot"+kind);
+    function move(e){
+      const p=plotInfo[kind];
+      if(!p||!current) return;
+      const box=svg.getBoundingClientRect();
+      const x=(e.clientX-box.left)*p.W/box.width;
+      let t=clamp((x-p.left)/p.span,0,1);
+      const at=current.a/current.L;
+      if(current.P>0&&Math.abs(t-at)*p.span<3) t=at;
+      cursorRatio=t;
+      activeCursor=true;
+      queueCursor();
+    }
+    svg.addEventListener("pointermove",move);
+    svg.addEventListener("pointerdown",move);
+    svg.addEventListener("pointerleave",e=>{
+      if(e.pointerType==="mouse"){
+        activeCursor=false;
+        queueCursor();
+      }
+    });
+  });
+
+  function updateResults(m){
+    $("outRA").textContent=result(m.RA);
+    $("outRB").textContent=result(m.RB);
+    $("outM").textContent=result(m.mmax);
+    $("outW").textContent=result(m.wmax);
+    $("posRB").textContent="· x = "+compact(m.L)+" m";
+    $("posM").textContent=m.nonzero?"x = "+format(m.xm)+" m":"全跨为零";
+    $("negM").textContent=m.mmin<0?"· 负弯矩 "+result(m.mmin):"· 无负弯矩";
+    $("posW").textContent=m.nonzero?"x = "+format(m.xw)+" m":"全跨为零";
+    $("ratioW").textContent=m.wmax>0?"· L/"+Math.round(m.L*1000/m.wmax).toLocaleString("zh-CN"):"";
+    $("vExt").innerHTML=`最大 <strong style="color:${C.teal}">${signed(m.vmax)}</strong>　最小 <strong style="color:${C.red}">${signed(m.vmin)}</strong>`;
+    $("mExt").innerHTML=m.nonzero?`峰值位置 <strong>${format(m.xm)} m</strong> · 无负弯矩`:"全跨无弯矩";
+    $("wExt").innerHTML=m.nonzero?`峰值位置 <strong>${format(m.xw)} m</strong>`:"全跨无挠度";
+    const residual=Math.abs((m.RA+m.RB)-(m.q*m.L+m.P));
+    $("equilibrium").textContent=residual<1e-7?"静力平衡 · ΣFᵧ = 0":"平衡残差 "+result(residual)+" kN";
+  }
+
+  function render(){
+    pending=false;
+    current=calculate(state);
+    updateResults(current);
+    drawBridge(current);
+    drawPlot("V",current);
+    drawPlot("M",current);
+    drawPlot("W",current);
+    updateCursor();
+  }
+  function requestRender(){
+    if(pending) return;
+    pending=true;
+    requestAnimationFrame(render);
+  }
+  syncControls();
+  render();
+
+  if(typeof ResizeObserver!=="undefined"){
+    let lastSize="";
+    const observer=new ResizeObserver(()=>{
+      const size=[$("bridge").clientWidth,$("bridge").clientHeight,$("plotV").clientWidth].join(":");
+      if(lastSize!==size){
+        lastSize=size;
+        requestRender();
+      }
+    });
+    observer.observe($("bridge").parentElement);
+    observer.observe($("plotV").parentElement);
+  }
+  window.addEventListener("resize",requestRender,{passive:true});
+})();
+</script>
+</body>
+</html>
