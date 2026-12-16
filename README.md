@@ -2,7 +2,7 @@
 
 拖动集中荷载，观察反力、剪力、弯矩和挠度。三张图共用一条截面游标，方便对照同一位置的读数。
 
-[下载离线单页](https://raw.githubusercontent.com/Aobaxi/bridge-load-lab/main/index.html) · [手机预览](docs/mobile.png) · [数值校验](verify.cjs)
+**[在线实验](https://aobaxi.github.io/bridge-load-lab/)** · [下载离线单页](https://raw.githubusercontent.com/Aobaxi/bridge-load-lab/main/index.html) · [手机预览](docs/mobile.png) · [数值校验](verify.cjs)
 
 ![30 m 简支梁在均布荷载和跨中集中荷载下的响应](docs/desktop.png)
 
