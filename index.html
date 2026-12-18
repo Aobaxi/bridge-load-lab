@@ -83,6 +83,8 @@ h2{font-size:16px;font-weight:700;letter-spacing:.15px}
 .reset:hover{background:var(--blue-soft);color:var(--blue)}
 .reset .icon{width:14px;height:14px}
 .controls{padding:0 21px 21px}
+.example{display:flex;align-items:center;gap:12px;padding:12px 0 14px;border-top:1px solid var(--line);color:var(--sub);font-size:13px}
+.example select{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--soft);color:var(--text);font-size:13px}
 .control{padding:17px 0 16px;border-top:1px solid var(--line);--accent:var(--blue)}
 .control:last-child{padding-bottom:2px}
 .control.load{--accent:var(--orange)}
@@ -335,6 +337,16 @@ footer span:last-child{font-size:11px;letter-spacing:.5px}
           <button class="reset" id="reset" type="button"><svg class="icon"><use href="#i-reset"/></svg>重置</button>
         </div>
         <div class="controls">
+          <label class="example" for="example">算例
+            <select id="example">
+              <option value="reference">30 m · 跨中组合</option>
+              <option value="uniform">30 m · 仅均布荷载</option>
+              <option value="point">30 m · 仅跨中集中力</option>
+              <option value="quarter">30 m · 四分点组合</option>
+              <option value="long">40 m · 跨中组合</option>
+              <option value="custom" disabled>自定义</option>
+            </select>
+          </label>
           <div class="control">
             <div class="control-label">
               <label for="nL">桥梁跨径 <em>L</em></label>
@@ -461,7 +473,7 @@ footer span:last-child{font-size:11px;letter-spacing:.5px}
   </div>
   <footer>
     <span>解析解计算 · 仅用于结构力学教学与概念验证，不能替代工程设计验算。</span>
-    <span>BRIDGE LOAD LAB / 1.0</span>
+    <span>BRIDGE LOAD LAB / 1.1</span>
   </footer>
 </main>
 
@@ -484,6 +496,13 @@ footer span:last-child{font-size:11px;letter-spacing:.5px}
   }
   const signed = n => (n>0?"+":"")+result(n);
   const defaults = {L:30,q:15,P:200,a:15,EI:15};
+  const examples = {
+    reference: defaults,
+    uniform: {...defaults,P:0},
+    point: {...defaults,q:0},
+    quarter: {...defaults,a:7.5},
+    long: {L:40,q:20,P:300,a:20,EI:15}
+  };
   const state = {...defaults};
   const keys = Object.keys(defaults);
   const bounds = {L:[10,60],q:[0,80],P:[0,500],a:[0,30],EI:[5,50]};
@@ -585,6 +604,7 @@ footer span:last-child{font-size:11px;letter-spacing:.5px}
   }
 
   function syncControls(ignoreKey){
+    $("example").value=Object.keys(examples).find(name=>keys.every(k=>examples[name][k]===state[k]))||"custom";
     bounds.a[1]=state.L;
     range.a.max=state.L;
     number.a.max=state.L;
@@ -639,13 +659,15 @@ footer span:last-child{font-size:11px;letter-spacing:.5px}
   document.querySelectorAll("[data-ratio]").forEach(btn=>{
     btn.addEventListener("click",()=>change("a",state.L*Number(btn.dataset.ratio)));
   });
-  $("reset").addEventListener("click",()=>{
-    Object.assign(state,defaults);
-    cursorRatio=.5;
+  function loadExample(params){
+    Object.assign(state,params);
+    cursorRatio=state.a/state.L;
     activeCursor=false;
     syncControls();
     requestRender();
-  });
+  }
+  $("example").addEventListener("change",e=>loadExample(examples[e.target.value]));
+  $("reset").addEventListener("click",()=>loadExample(defaults));
 
   // SVG 基础图元。
   const C={

@@ -54,3 +54,18 @@ test('Off-centre load sweep against integrated bending moment', () => {
     }
   }
 })
+
+test('Every selectable load case and superposition along the beam', () => {
+  const cases = html.match(/const defaults = [\s\S]*?(?=  const state =)/)[0]
+  const samples = new Function(cases + 'return examples')()
+  const names = [...html.matchAll(/<option value="(\w+)">/g)].map(m => m[1])
+  assert.deepEqual(names,Object.keys(samples))
+  const {reference,point,uniform,quarter,long} = samples
+  const [m,p,u] = [reference,point,uniform].map(calculate)
+  for (let x=0;x<=30;x+=0.25) {
+    for (const key of ['M','w','V']) close(m[key](x),p[key](x)+u[key](x))
+  }
+  close(calculate(quarter).RA,375)
+  close(calculate(quarter).RB,275)
+  close(calculate(long).mmax,7000)
+})
