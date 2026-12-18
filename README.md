@@ -2,13 +2,17 @@
 
 拖动集中荷载，观察反力、剪力、弯矩和挠度。三张图共用一条截面游标，方便对照同一位置的读数。
 
-[单文件程序](index.html) · [手机预览](docs/mobile.png) · [数值校验](verify.cjs)
+**[下载离线版（ZIP）](https://github.com/Aobaxi/bridge-load-lab/releases/download/v1.0.0/bridge-load-lab.zip)** · [校验值与版本说明](https://github.com/Aobaxi/bridge-load-lab/releases/tag/v1.0.0)
+
+解压后双击 index.html，拖动梁上的集中力，观察三张图在同一截面上的变化。无需联网或安装软件。
+
+[手机预览](docs/mobile.png) · [数值校验](verify.cjs)
 
 ![30 m 简支梁在均布荷载和跨中集中荷载下的响应](docs/desktop.png)
 
 ## 从一道算例开始
 
-下载仓库中的 `index.html` 后用浏览器打开，整个实验都能离线运行。保持默认参数，跨径 30 m，均布荷载 15 kN/m，跨中集中力 200 kN，抗弯刚度 1.5 × 10⁷ kN·m²。
+保持默认参数，跨径 30 m，均布荷载 15 kN/m，跨中集中力 200 kN，抗弯刚度 1.5 × 10⁷ kN·m²。
 
 | 试一试 | 应该观察到什么 |
 | --- | --- |
